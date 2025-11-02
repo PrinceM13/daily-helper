@@ -21,14 +21,31 @@ func NewHealthHandler(version, env string) *HealthHandler {
 	}
 }
 
+// HealthResponse represents the health check response
+type HealthResponse struct {
+	Status  string    `json:"status" example:"ok"`
+	Version string    `json:"version" example:"1.0.0"`
+	Uptime  string    `json:"uptime" example:"1h30m45s"`
+	Env     string    `json:"env" example:"development"`
+	Time    time.Time `json:"time"`
+}
+
+// HealthCheck godoc
+// @Summary      Health check
+// @Description  Check if the API is running and get service information
+// @Tags         health
+// @Accept       json
+// @Produce      json
+// @Success      200  {object}  HealthResponse
+// @Router       /health [get]
 func (h *HealthHandler) HealthCheck(c *gin.Context) {
 	uptime := time.Since(h.startTime).String()
-	c.JSON(http.StatusOK, gin.H{
-		"status":  "ok",
-		"version": h.version,
-		"uptime":  uptime,
-		"env":     h.env,
-		"time":    time.Now().UTC(),
+	c.JSON(http.StatusOK, HealthResponse{
+		Status:  "ok",
+		Version: h.version,
+		Uptime:  uptime,
+		Env:     h.env,
+		Time:    time.Now().UTC(),
 	})
 }
 

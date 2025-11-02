@@ -26,12 +26,49 @@ pnpm build    # Build for production
 
 ```bash
 go mod tidy
-go run main.go
+go run cmd/daily-helper/main.go
+
+# Regenerate Swagger documentation after API changes
+~/go/bin/swag init -g cmd/daily-helper/main.go -o internal/adapters/docs
+
+# Build binary
+go build -o bin/daily-helper ./cmd/daily-helper
 ```
 
 ## 🔑 Environment Variables
 
 Place environment variables in `.env.local` for local development.
+
+## 🧪 Testing API Endpoints
+
+```bash
+# Health check
+curl http://localhost/api/health | jq
+
+# Get all tasks
+curl http://localhost/api/tasks | jq
+
+# Get single task
+curl http://localhost/api/tasks/1 | jq
+
+# Create new task
+curl -X POST http://localhost/api/tasks \
+  -H "Content-Type: application/json" \
+  -d '{"title": "New task", "completed": false}' | jq
+
+# Update task
+curl -X PUT http://localhost/api/tasks/1 \
+  -H "Content-Type: application/json" \
+  -d '{"title": "Updated task", "completed": true}' | jq
+
+# Delete task
+curl -X DELETE http://localhost/api/tasks/1 | jq
+```
+
+## 📚 Documentation
+
+- **Swagger UI:** http://localhost/api/swagger/index.html
+- **API Guide:** See `docs/API_TESTING_GUIDE.md` for detailed testing instructions
 
 ## 📁 Structure
 
